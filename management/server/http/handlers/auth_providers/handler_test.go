@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -31,6 +32,11 @@ type fakeDex struct {
 	apiv2.UnimplementedDexServer
 	mu         sync.Mutex
 	connectors []*apiv2.Connector
+	// static marks connector IDs Dex loaded from its config file
+	// (or the built-in "local" one from enablePasswordDB). Real Dex
+	// refuses writes to them with a plain error, which gRPC turns
+	// into codes.Unknown; the fake mirrors that wording.
+	static map[string]bool
 }
 
 func (f *fakeDex) ListConnectors(_ context.Context, _ *apiv2.ListConnectorReq) (*apiv2.ListConnectorResp, error) {
@@ -54,6 +60,9 @@ func (f *fakeDex) CreateConnector(_ context.Context, req *apiv2.CreateConnectorR
 func (f *fakeDex) UpdateConnector(_ context.Context, req *apiv2.UpdateConnectorReq) (*apiv2.UpdateConnectorResp, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.static[req.GetId()] {
+		return nil, fmt.Errorf("update connector: static connectors: read-only cannot update connector")
+	}
 	for _, c := range f.connectors {
 		if c.GetId() == req.GetId() {
 			c.Type = req.GetNewType()
@@ -68,6 +77,9 @@ func (f *fakeDex) UpdateConnector(_ context.Context, req *apiv2.UpdateConnectorR
 func (f *fakeDex) DeleteConnector(_ context.Context, req *apiv2.DeleteConnectorReq) (*apiv2.DeleteConnectorResp, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.static[req.GetId()] {
+		return nil, fmt.Errorf("delete connector: static connectors: read-only cannot delete connector")
+	}
 	for i, c := range f.connectors {
 		if c.GetId() == req.GetId() {
 			f.connectors = append(f.connectors[:i], f.connectors[i+1:]...)
@@ -269,4 +281,67 @@ func TestNoDex_Returns503(t *testing.T) {
 	rr := httptest.NewRecorder()
 	f.router.ServeHTTP(rr, withAuth(httptest.NewRequest(http.MethodGet, "/admin/auth-providers", nil)))
 	assert.Equal(t, http.StatusServiceUnavailable, rr.Code)
+}
+
+// addStatic seeds a connector the way Dex exposes a static one:
+// listed like any other, but every write is refused.
+func (f *fakeDex) addStatic(c *apiv2.Connector) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.static == nil {
+		f.static = map[string]bool{}
+	}
+	f.static[c.GetId()] = true
+	f.connectors = append(f.connectors, c)
+}
+
+// Regression: deleting or editing a static connector (the built-in
+// "Email" one from enablePasswordDB, or any connector declared in
+// Dex's config file) returned 500 because Dex's refusal arrives as
+// codes.Unknown and fell through to the generic error path.
+func TestStaticConnector_WritesReturn409(t *testing.T) {
+	cases := []struct {
+		name   string
+		method string
+		body   func(t *testing.T) *bytes.Buffer
+	}{
+		{"delete", http.MethodDelete, func(*testing.T) *bytes.Buffer { return nil }},
+		{"update", http.MethodPut, func(t *testing.T) *bytes.Buffer { return encodeBody(t, validBody()) }},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFixture(t, true, true)
+			f.dex.addStatic(&apiv2.Connector{Id: "local", Type: "local", Name: "Email"})
+			var req *http.Request
+			if b := c.body(t); b != nil {
+				req = httptest.NewRequest(c.method, "/admin/auth-providers/local", b)
+			} else {
+				req = httptest.NewRequest(c.method, "/admin/auth-providers/local", nil)
+			}
+			rr := httptest.NewRecorder()
+			f.router.ServeHTTP(rr, withAuth(req))
+			assert.Equal(t, http.StatusConflict, rr.Code, "body=%s", rr.Body.String())
+			assert.Contains(t, rr.Body.String(), "read-only")
+		})
+	}
+}
+
+func TestList_MarksLocalConnectorReadOnly(t *testing.T) {
+	f := newFixture(t, true, true)
+	f.dex.addStatic(&apiv2.Connector{Id: "local", Type: "local", Name: "Email"})
+	create := httptest.NewRecorder()
+	f.router.ServeHTTP(create, withAuth(httptest.NewRequest(http.MethodPost,
+		"/admin/auth-providers", encodeBody(t, validBody()))))
+	require.Equal(t, http.StatusCreated, create.Code)
+
+	rr := httptest.NewRecorder()
+	f.router.ServeHTTP(rr, withAuth(httptest.NewRequest(http.MethodGet, "/admin/auth-providers", nil)))
+	require.Equal(t, http.StatusOK, rr.Code)
+	var rows []responseBody
+	require.NoError(t, json.NewDecoder(rr.Body).Decode(&rows))
+	got := map[string]bool{}
+	for _, r := range rows {
+		got[r.ID] = r.ReadOnly
+	}
+	assert.Equal(t, map[string]bool{"local": true, "google-acme": false}, got)
 }

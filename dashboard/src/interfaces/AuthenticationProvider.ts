@@ -23,6 +23,9 @@ export interface AuthenticationProvider {
   type: ConnectorType | string; // string fallback for types we don't model yet
   name: string;
   config: unknown; // shape varies by type — narrow at the call site
+  // True for the built-in "local" (Email) connector Dex adds from
+  // enablePasswordDB: Dex refuses to edit or delete it.
+  read_only?: boolean;
 }
 
 // Per-type config shapes for the OAuth-style connectors the

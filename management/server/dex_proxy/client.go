@@ -268,7 +268,21 @@ func (c *Client) DeleteConnector(ctx context.Context, id string) error {
 var (
 	ErrAlreadyExists = errors.New("dex_proxy: connector already exists")
 	ErrNotFound      = errors.New("dex_proxy: connector not found")
+	// ErrReadOnly means Dex refused a write to a static connector:
+	// one declared in its config file, or the built-in "local"
+	// (Email) connector that enablePasswordDB adds.
+	ErrReadOnly = errors.New("dex_proxy: connector is read-only")
 )
+
+// LocalConnectorID is the ID Dex gives the built-in password
+// connector it adds when enablePasswordDB is on. It is always a
+// static connector.
+const LocalConnectorID = "local"
+
+// dexStaticConnectorMsg is the text Dex's static storage wrapper
+// returns for writes to a static connector. Dex sends it as a
+// plain error (codes.Unknown), so the message is the only signal.
+const dexStaticConnectorMsg = "static connectors: read-only"
 
 // mapErr translates gRPC status codes into our sentinel errors
 // where applicable, leaving the original error otherwise.
@@ -282,6 +296,10 @@ func mapErr(err error) error {
 			return ErrAlreadyExists
 		case codes.NotFound:
 			return ErrNotFound
+		case codes.Unknown:
+			if strings.Contains(s.Message(), dexStaticConnectorMsg) {
+				return ErrReadOnly
+			}
 		}
 	}
 	return err
