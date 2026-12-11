@@ -184,25 +184,35 @@ function ProviderRow({
           </span>
         </span>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <OzButton
-          variant="default"
-          type="button"
-          onClick={onEdit}
-          className="!h-[30px] !px-3 !text-[12.5px]"
+      {row.read_only ? (
+        <span
+          data-cy={`provider-read-only-${row.id}`}
+          title="Defined in Dex's configuration (enablePasswordDB). Change it there and restart Dex."
+          className="shrink-0 text-[12px] text-oz2-text-muted"
         >
-          <PencilLine size={12} />
-          Configure
-        </OzButton>
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label={`Delete ${row.name}`}
-          className="grid h-[30px] w-[30px] place-items-center rounded-oz2-input border border-oz2-border bg-transparent text-oz2-err transition-colors hover:border-oz2-err hover:bg-oz2-err-bg"
-        >
-          <Trash2 size={13} />
-        </button>
-      </div>
+          Managed in Dex config
+        </span>
+      ) : (
+        <div className="flex shrink-0 items-center gap-2">
+          <OzButton
+            variant="default"
+            type="button"
+            onClick={onEdit}
+            className="!h-[30px] !px-3 !text-[12.5px]"
+          >
+            <PencilLine size={12} />
+            Configure
+          </OzButton>
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Delete ${row.name}`}
+            className="grid h-[30px] w-[30px] place-items-center rounded-oz2-input border border-oz2-border bg-transparent text-oz2-err transition-colors hover:border-oz2-err hover:bg-oz2-err-bg"
+          >
+            <Trash2 size={13} />
+          </button>
+        </div>
+      )}
     </li>
   );
 }
