@@ -14,10 +14,10 @@
 # Job layout:
 #   1. release            (ubuntu-22.04) — CLI + 4 daemons + Docker, .deb/.rpm/.pkg.tar.zst
 #   2. release_ui         (ubuntu-22.04) — desktop UI for Linux + Windows
-#   3. release_ui_macos   (macos-14)     — desktop UI universal binary for macOS
+#   3. release_ui_macos   (macos-15)     — desktop UI universal binary for macOS
 #   4. release_dex        (ubuntu-22.04) — ghcr.io/openzro/dex image (theme baked in)
 #   5. release_dashboard  (ubuntu-22.04) — ghcr.io/openzro/dashboard image
-#   6. build_macos_pkg    (macos-14)     — unsigned macOS PKG installer
+#   6. build_macos_pkg    (macos-15)     — unsigned macOS PKG installer
 #   7. build_windows_msi  (windows-2022) — unsigned Windows MSI installer
 #   8. publish_packages   (ubuntu-22.04) — APT/YUM/DNF/zypper/pacman repos to gh-pages
 #   9. publish_aur        (ubuntu-22.04) — push openzro-bin PKGBUILD to AUR
@@ -219,7 +219,7 @@ jobs:
 
   release_ui_macos:
     name: Release desktop UI (macOS universal)
-    runs-on: macos-14
+    runs-on: macos-15
     needs: [release]
     steps:
       - name: Checkout
@@ -418,7 +418,7 @@ jobs:
 
   release_pkg:
     name: Build macOS PKG installer (signed + notarized)
-    runs-on: macos-14
+    runs-on: macos-15
     # Tag push only — pkgbuild needs the universal CLI + UI tarballs
     # that the `release` and `release_ui_macos` jobs upload to the
     # GitHub Release. Snapshot users get the .tar.gz from artifacts.
