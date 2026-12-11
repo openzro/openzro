@@ -4,13 +4,13 @@ Section:
 Installed-Size: 31744
 Maintainer: openZro <dev@openzro.io>
 Architecture: arm64
-Version: 0.53.1~alpha.103
-Filename: pool/main/o/openzro/openzro_0.53.1-alpha.103_linux_arm64.deb
-Size: 11793584
-MD5sum: 8a24c53cb7af02be31468376249b7df4
-SHA1: 925d7cace461c0ade48ff810e2d0ce1c2e0d5194
-SHA256: 3d548ee145eec611c80d8d563e4177ccec6f7b14149385c41f1860149a601a1e
-SHA512: 6bdd4148a966c22ddfeae988ae1749ea6f4f849a8f420196ac8b75fc223b54b9f0dda1c554b90afa2d031f451587818b7562e8e8f4be186d78449a883ad50e33
+Version: 0.53.1~alpha.104
+Filename: pool/main/o/openzro/openzro_0.53.1-alpha.104_linux_arm64.deb
+Size: 11793598
+MD5sum: e4e5d88aeb4cc9a27287cb82447673f1
+SHA1: 45c5fdbe5dcb3a7781225a72e7171236b3185905
+SHA256: 7c4d738f5d70f17e8d9e3e81271a2037cc3276bc0862c2e648380c32713cd480
+SHA512: 0d09e1c49c09158ff3158e03afa2a687ae7858921d8fcfa50015cbafcba927739bc0582c150b20c1f2b8c99c00dcce514d746f9affcc66a2054053af05c61f34
 Description: openZro client (zero-trust mesh networking).
 Homepage: https://openzro.io/
 License: BSD-3-Clause
@@ -18,17 +18,17 @@ License: BSD-3-Clause
 Package: openzro-management
 Priority: optional
 Section: 
-Installed-Size: 115169
+Installed-Size: 115129
 Maintainer: openZro <dev@openzro.io>
 Architecture: arm64
-Version: 0.53.1~alpha.103
+Version: 0.53.1~alpha.104
 Depends: libstdc++6
-Filename: pool/main/o/openzro-management/openzro-management_0.53.1-alpha.103_linux_arm64.deb
-Size: 37875774
-MD5sum: 445bef3e4aaa707accad405fb36231d6
-SHA1: ff45bb4af1cbb9cf84e9c9745298ab8627f27a5f
-SHA256: 9216197960d52c0b0795e8e6cee49c9f1cbddc3465662450c5a4ed1ea71e0dce
-SHA512: 069d66091fccd956350279f078fd9123bd1977be87408ec6f16e97d1dfaea8c1417898afdb01639db3fb0cc616f247d6cccd5e61599a6e284562263bdf44aba5
+Filename: pool/main/o/openzro-management/openzro-management_0.53.1-alpha.104_linux_arm64.deb
+Size: 37873300
+MD5sum: 61d656bbde1dab5e7b0cd73c856bf723
+SHA1: b32d46ce314941c26a060965f6f7ca228c435aca
+SHA256: 8bfc62a236fd642f91a06f0bc28064ab60a698fdd0d78eeaa966b6b4a5b773af
+SHA512: da9ac531728c5f4b7fb1c243991b4a1c1e95b1eec41e98b8e951f878a36c088bf5284a99c005d321a22b1ce924e9fcc3ae1944cb3433dbea52d180ec51855718
 Description: openZro management server (control plane, IdP integration, peer registry).
 Homepage: https://openzro.io/
 License: BSD-3-Clause
@@ -39,13 +39,13 @@ Section:
 Installed-Size: 20929
 Maintainer: openZro <dev@openzro.io>
 Architecture: arm64
-Version: 0.53.1~alpha.103
-Filename: pool/main/o/openzro-relay/openzro-relay_0.53.1-alpha.103_linux_arm64.deb
-Size: 7392182
-MD5sum: 92caf9ed8a1a2d4711aeaef52234cbdd
-SHA1: c9b436e0d36ba4265c2520592b7dff3e6e07dfc5
-SHA256: ee61ac827730ca474080f5992194493e74db50651b4305be42fedfdb60b53e95
-SHA512: 6f9c8e6379fd059f1c6cf773a42f91a9e36661270055ddfe529fe0284d61f81a5ea184f27247247148348772c3dbfcbb889b7dfe369971489f041f0463506bb3
+Version: 0.53.1~alpha.104
+Filename: pool/main/o/openzro-relay/openzro-relay_0.53.1-alpha.104_linux_arm64.deb
+Size: 7392178
+MD5sum: 18066a418cdeae8c18301722bee29a9d
+SHA1: d61bfb980652bbfc7408e22b9b4a63481f2da335
+SHA256: 26874716ced7de675e32c4daee4e6be598643a73d30a1b6d0ac2ed27daed6b15
+SHA512: 29c9595465b98662193cf76a7d4bf5ded2b7b4be7c452913757b587696e61c8bc6916450fa27d3357b919b6827da8912cb2b7a99b34ce87174e181f2c536bae9
 Description: openZro relay server (TURN-style fallback for peers behind symmetric NAT).
 Homepage: https://openzro.io/
 License: BSD-3-Clause
@@ -56,13 +56,13 @@ Section:
 Installed-Size: 28673
 Maintainer: openZro <dev@openzro.io>
 Architecture: arm64
-Version: 0.53.1~alpha.103
-Filename: pool/main/o/openzro-signal/openzro-signal_0.53.1-alpha.103_linux_arm64.deb
+Version: 0.53.1~alpha.104
+Filename: pool/main/o/openzro-signal/openzro-signal_0.53.1-alpha.104_linux_arm64.deb
 Size: 10290896
-MD5sum: 5cf5e134ca24dacad67f561c276ece17
-SHA1: 3c50493398e3a9c82108d0a097f20f4d1e4595d6
-SHA256: 416ee675fc72b20c8f726ce9cf8070ac8e46032929be83e0e13a86c4fc55a44d
-SHA512: 2d9e70a9db39f7f2a1728b3f67b9a741a2a47a3c09e9e752222da6a16b31a6eda67a9537dc77c5e766453c1e8d00019f9f99bad795f5c99339233eca40cf817a
+MD5sum: 0d37508322c79d97f3465a9af7d597bd
+SHA1: e5fcd4aec8559c3b735f5770ac0f66167721e6a6
+SHA256: 82c1e4ecdc2fb7e1710f1de61eaedb7b4815dfe08dccc390e7ee8fcd4610b71f
+SHA512: 1410d3c4b6886f9fbc0a94b8a11fffb80068d5952038087b31927548862741c00b4909a9f6a2c80e47197bf9a5d5b8f86f7ec78a092ce4a85aa8399d09764843
 Description: openZro signal server (peer rendezvous, stateless).
 Homepage: https://openzro.io/
 License: BSD-3-Clause

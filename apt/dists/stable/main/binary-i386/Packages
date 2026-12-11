@@ -4,13 +4,13 @@ Section:
 Installed-Size: 31764
 Maintainer: openZro <dev@openzro.io>
 Architecture: i386
-Version: 0.53.1~alpha.103
-Filename: pool/main/o/openzro/openzro_0.53.1-alpha.103_linux_386.deb
-Size: 12171822
-MD5sum: 67386807ecf30b726d63d3335cf20955
-SHA1: 3a9eab071a67825d558c49e2e4c82118847cc82e
-SHA256: 338e042feb444ce430cf12cecde23fbe5be84f7d1851301abafbbf5f791c230b
-SHA512: 2a53b87c6ef4b3304965c3d283ab422e3eecf7aff0b6d533ec6f5b67a132bba528c87987db3c19b8defc8916b1d0fb3d04cd5fdc9f0acaa4b6b59289e49dcae8
+Version: 0.53.1~alpha.104
+Filename: pool/main/o/openzro/openzro_0.53.1-alpha.104_linux_386.deb
+Size: 12171796
+MD5sum: 3ced779ec330c2b04548135474eb7ea8
+SHA1: 591b1b1d14f72138a4a7b3ece452d9851d41858d
+SHA256: 21c8250d64da54fb82bcec19ea666d4e5c769be7ce212160fbe67c1f55957233
+SHA512: 95beb0735d25df65a963171a1c46953648f83f90cd8744f2a5cf0e9acb1d9688668adbb334271d84b985d68c7d3a8a5ffc1203a9a66ce561cad03e1a06e6dbea
 Description: openZro client (zero-trust mesh networking).
 Homepage: https://openzro.io/
 License: BSD-3-Clause

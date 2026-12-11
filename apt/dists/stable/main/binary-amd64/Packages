@@ -4,13 +4,13 @@ Section:
 Installed-Size: 33704
 Maintainer: openZro <dev@openzro.io>
 Architecture: amd64
-Version: 0.53.1~alpha.103
-Filename: pool/main/o/openzro/openzro_0.53.1-alpha.103_linux_amd64.deb
-Size: 12892606
-MD5sum: d24572cc57159cecc248c91211d679d7
-SHA1: 21dcbfaff166891402ffd9ba21799606907fa472
-SHA256: 46729f4e1d42f1af65c1b1086d1b281c6ab0107ee3ec4a3fc2d3b7787abd37f9
-SHA512: 63edc6396a43fad9ca9672d7d820bbfe244cea1d4fba389ba26c0d6ec8074df308da9345df5573877e42b4832b9bf03dc48f726f930373ab3ef1f43298ef1f08
+Version: 0.53.1~alpha.104
+Filename: pool/main/o/openzro/openzro_0.53.1-alpha.104_linux_amd64.deb
+Size: 12892628
+MD5sum: 360f45005a0139aa917d7a5e69614169
+SHA1: 376a316aeb2f8059df665707408b26d5e166a94b
+SHA256: 7d3069df335106f39b5e5b0a3f38c1402ea6bdd6139a3ba076aa4b569579f2c3
+SHA512: cf42d97dc18c8a29d230c42dba2f083636808e7349ce41c967e44ce97aae59c9d6b2d4e3d3517a5edfba318b7bde4ffa92f7ad272ec7c810f3c2bb89e579dade
 Description: openZro client (zero-trust mesh networking).
 Homepage: https://openzro.io/
 License: BSD-3-Clause
@@ -18,16 +18,16 @@ License: BSD-3-Clause
 Package: openzro-dashboard
 Priority: optional
 Section: net
-Installed-Size: 10625
+Installed-Size: 10621
 Maintainer: openZro <dev@openzro.io>
 Architecture: amd64
-Version: 0.53.1~alpha.103
-Filename: pool/main/o/openzro-dashboard/openzro-dashboard_0.53.1.alpha.103_amd64.deb
-Size: 3741120
-MD5sum: e68433fbb0db8a788beb7a1e0a97bfe4
-SHA1: 39f021cda661d8f97697f9a21c6ff61a7cce85dd
-SHA256: 8f17168e50f94a392226fa20cd30df081791b47a426c2b9529b2e3a5adefa4e2
-SHA512: 9bbab629bbc24a5b7cf02cb823f16b1e8a2b4ea5221c42dc463b523b9b1187035be258653041d37beb4383a96816bfd8d5b86f3f4c4d615b56c9d229c62535b3
+Version: 0.53.1~alpha.104
+Filename: pool/main/o/openzro-dashboard/openzro-dashboard_0.53.1.alpha.104_amd64.deb
+Size: 3739758
+MD5sum: f2a2b4fa58e69a5188dcfa6a3422cd50
+SHA1: a74e87f0bd1962098a0fe5ec3adb1db1382a90ff
+SHA256: a788fe4f4e105e0d4d86631914160e20bf1951b6f72dd32179b104d5aea0e911
+SHA512: f5bdc2ec6f1b312d3920fb97a54fefba6150596896965c8cdbf59261fd26187ae0698e7005ded3d7282d02257b2cd2b256ea9b9ce4e45ec581f60a8f5b126e4d
 Description: openZro web dashboard (static SPA).
  .
  Ships the Next.js static export bundle plus example nginx /
@@ -41,14 +41,14 @@ Section:
 Installed-Size: 125049
 Maintainer: openZro <dev@openzro.io>
 Architecture: amd64
-Version: 0.53.1~alpha.103
+Version: 0.53.1~alpha.104
 Depends: libstdc++6
-Filename: pool/main/o/openzro-management/openzro-management_0.53.1-alpha.103_linux_amd64.deb
-Size: 41396064
-MD5sum: fb70d863f935471935bfb16a0d6bd97b
-SHA1: 8ec1623e0e2453e65afecef859d6996b859e6199
-SHA256: eeb6977e921319580f93047a08e636319f00b046e830ef4608f02a3a4f39fc2c
-SHA512: 288a9ed7d578ca48141bb7fc8a77293282ad6cd15e5ef2b6e3c9169db4c2b1d5ef361377aa197e0958b7c032c071429af91efbdbc7eaa24403f2fd3ea8416543
+Filename: pool/main/o/openzro-management/openzro-management_0.53.1-alpha.104_linux_amd64.deb
+Size: 41395842
+MD5sum: 1bf702c1f8d2a3df9316c1299534d4ff
+SHA1: a5dcfce3c52cca81a5509dcde97a421fa84f2052
+SHA256: d2984fae6ad6dc3f83efeb5c24df96b4f9225776f0242e4fe1e18b5933b74043
+SHA512: 14ea08793e850dfc4d38238da0eb9a8b9c2aa3d7ca6addc0acb884a116e4d461eb2a8209f2aa37d1de15cd6fccd6265f70c17aefc4bdbc0b14ecf25f01827532
 Description: openZro management server (control plane, IdP integration, peer registry).
 Homepage: https://openzro.io/
 License: BSD-3-Clause
@@ -59,13 +59,13 @@ Section:
 Installed-Size: 22845
 Maintainer: openZro <dev@openzro.io>
 Architecture: amd64
-Version: 0.53.1~alpha.103
-Filename: pool/main/o/openzro-relay/openzro-relay_0.53.1-alpha.103_linux_amd64.deb
-Size: 8182368
-MD5sum: d2b6b9ca9564befa91d45410428ae95d
-SHA1: cc1ab5037b2fa20724b81b336a3d7b233de2b685
-SHA256: 95c6e94676e8dd9590c96d520a6ccfe5c27847b91f53470a2614cf482eaaacfe
-SHA512: 010b43987983c6ae1fcbed35d130abb26112c6eadfb3748a8e3f7e0de818c36f76030e972416a887844ff90b9edaed3a8700a4c6847dac8efadfb6854c263a28
+Version: 0.53.1~alpha.104
+Filename: pool/main/o/openzro-relay/openzro-relay_0.53.1-alpha.104_linux_amd64.deb
+Size: 8182352
+MD5sum: b0d33d9fbcab859b95bc1fac4eb742f9
+SHA1: 23462daf828323c5c258446899204048807b1a5f
+SHA256: 9a7cd22220feee6b68b41d24b91859713e9deb70210ae717338966aee71a033f
+SHA512: 7da9c646b8aeebb9b8c139b3ef5938f8aef56d2a994e34fc804c570beca356c4751fecadc8a2b06450c287e7472054e71776ed4d231b9fef118535f5e6aceb42
 Description: openZro relay server (TURN-style fallback for peers behind symmetric NAT).
 Homepage: https://openzro.io/
 License: BSD-3-Clause
@@ -76,13 +76,13 @@ Section:
 Installed-Size: 30993
 Maintainer: openZro <dev@openzro.io>
 Architecture: amd64
-Version: 0.53.1~alpha.103
-Filename: pool/main/o/openzro-signal/openzro-signal_0.53.1-alpha.103_linux_amd64.deb
-Size: 11425748
-MD5sum: 8ed28f6c885630765d4fcfb2589a9961
-SHA1: 173f94ef48e6181141c9bb86d9500a7914e26520
-SHA256: f46e3d1e32dd61030b6e8d4da66e22790f202c255bdfb53474036f5b0c3be04e
-SHA512: 4c4ea6c9f755f8c3dd807dfd10570083386aa867f579937570a16ca4a6a948860db1806e298595c2283a50b2087bfdf5acb3f0a59f0e1bae8cc43ae4d1e0b399
+Version: 0.53.1~alpha.104
+Filename: pool/main/o/openzro-signal/openzro-signal_0.53.1-alpha.104_linux_amd64.deb
+Size: 11425744
+MD5sum: 3186ebac6ffd8c8bc1b5ebbcaf1b4077
+SHA1: 3b051444d2682443a5b25ab71f85324987986639
+SHA256: b2a87022ce6c3f97e56d22b1bf865ded221f759c3c3f763b4beeeb276b8ea68d
+SHA512: d46e5f5007ebf4c9b53afea749bc981791724a294599813c564fc6e915bc9306102b0e148dbd2a1419540ac59f9169ec1b9010f68a2ee835fb704e4d9cd5c708
 Description: openZro signal server (peer rendezvous, stateless).
 Homepage: https://openzro.io/
 License: BSD-3-Clause
@@ -93,14 +93,14 @@ Section:
 Installed-Size: 37863
 Maintainer: openZro <dev@openzro.io>
 Architecture: amd64
-Version: 0.53.1~alpha.103
+Version: 0.53.1~alpha.104
 Depends: openzro
-Filename: pool/main/o/openzro-ui/openzro-ui_0.53.1-alpha.103_linux_amd64.deb
-Size: 16813410
-MD5sum: 649a1119c3182e288afaf2585b8a2b22
-SHA1: b6be925c6e56b62e71404afc2b5cdaaeaf7f56a7
-SHA256: 5b1d23dc83a93e04089695391f2cba1f60f5411206506cb53d39de843927ccfa
-SHA512: ad0c4455a1d806196111e904cea730b3301d52cb82108fed150ecc23a7f9d425b505e833e9eeec5fa3c52cc9517e88aa5953d55605e439c0a043549fd11c68bf
+Filename: pool/main/o/openzro-ui/openzro-ui_0.53.1-alpha.104_linux_amd64.deb
+Size: 16813390
+MD5sum: 46529e789c8c4db61dd38e9550f33d76
+SHA1: d0561832a8b3a8806f192d1792219e0ce7c8676e
+SHA256: 360f912cef41cd9fcccac180b6c0d32607f699b89133a6da134028897fcbf799
+SHA512: 4aef143c331a34fef5400a3211d3bbbe28c6cbe78b7101cbe0b9cc1b05e16fa3b7f5534c296363a573ab06b545e0e31640764e5100ea4d5f80b40673988d8293
 Description: openZro desktop client (system tray GUI).
 Homepage: https://openzro.io/
 License: BSD-3-Clause
