@@ -66,13 +66,20 @@ type responseBody struct {
 	Type   string          `json:"type"`
 	Name   string          `json:"name"`
 	Config json.RawMessage `json:"config,omitempty"`
+	// ReadOnly flags the built-in "local" (Email) connector, which
+	// Dex adds from enablePasswordDB and refuses to edit or delete.
+	// Connectors declared in Dex's config file are read-only too,
+	// but Dex's API does not say which they are; writes to them
+	// still come back as 409.
+	ReadOnly bool `json:"read_only"`
 }
 
 func toResponse(c dex_proxy.Connector) responseBody {
 	r := responseBody{
-		ID:   c.ID,
-		Type: c.Type,
-		Name: c.Name,
+		ID:       c.ID,
+		Type:     c.Type,
+		Name:     c.Name,
+		ReadOnly: c.ID == dex_proxy.LocalConnectorID,
 	}
 	if len(c.Config) > 0 {
 		r.Config = json.RawMessage(c.Config)
@@ -246,6 +253,11 @@ func writeMappedErr(w http.ResponseWriter, r *http.Request, err error) {
 		util.WriteErrorResponse("connector with this id already exists", http.StatusConflict, w)
 	case errors.Is(err, dex_proxy.ErrNotFound):
 		util.WriteErrorResponse("connector not found", http.StatusNotFound, w)
+	case errors.Is(err, dex_proxy.ErrReadOnly):
+		util.WriteErrorResponse(
+			"connector is read-only: it is defined in Dex's configuration (the built-in Email "+
+				"connector comes from enablePasswordDB); change it there and restart Dex",
+			http.StatusConflict, w)
 	default:
 		util.WriteError(r.Context(), err, w)
 	}
