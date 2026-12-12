@@ -1,6 +1,6 @@
 module github.com/openzro/openzro
 
-go 1.25.0
+go 1.26.0
 
 require (
 	cunicu.li/go-rosenpass v0.4.0

@@ -60,7 +60,7 @@ jobs:
       - name: Install Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25.x"
+          go-version: "1.26.x"
           cache: false
       # Runs `gofmt -l .` repo-wide and fails on any non-clean file.
       # Mirrors what `make fmt.check` already does locally — wiring it
@@ -94,21 +94,21 @@ jobs:
       - name: Install Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25.x"
+          go-version: "1.26.x"
           cache: false
       - name: Install dependencies
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt update && sudo apt install -y -q libgtk-3-dev libayatana-appindicator3-dev libgl1-mesa-dev xorg-dev libpcap-dev
       - name: golangci-lint
-        # The repo's go.mod targets Go 1.25. The action's pre-built
+        # The repo's go.mod targets Go 1.26. The action's pre-built
         # golangci-lint binaries (downloaded via `install-mode: binary`,
         # the default) are built with Go 1.24, which rejects this repo
         # with "Go language version used to build golangci-lint is lower
         # than the targeted Go version".
         #
         # `install-mode: goinstall` compiles golangci-lint from source
-        # using the runner's Go toolchain (1.25, set above by setup-go),
-        # producing a binary that handles 1.25 source. Slower per run
+        # using the runner's Go toolchain (1.26, set above by setup-go),
+        # producing a binary that handles 1.26 source. Slower per run
         # (~30s build) but bulletproof against the binary/toolchain
         # version skew.
         #
