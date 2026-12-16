@@ -15,6 +15,10 @@ services:
     <<: *default
     image: ghcr.io/dexidp/dex:$OPENZRO_DEX_TAG
     command: ["dex", "serve", "/etc/dex/config.yaml"]
+    environment:
+      # Without this Dex refuses the connector API behind the dashboard's
+      # Settings → Authentication Providers page.
+      - DEX_API_CONNECTORS_CRUD=true
     volumes:
       - ./dex.config.yaml:/etc/dex/config.yaml:ro
       - ./web/themes/openzro:/srv/dex/web/themes/openzro:ro
