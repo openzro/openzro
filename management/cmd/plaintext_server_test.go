@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"context"
-	"crypto/tls"
 	"io"
 	"net"
 	"net/http"
@@ -10,7 +8,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"golang.org/x/net/http2"
 )
 
 // Without TLS, gRPC and the HTTP API share one port: gRPC clients speak
@@ -25,13 +22,10 @@ func TestPlaintextServer_ServesHTTP2AndHTTP1(t *testing.T) {
 	t.Cleanup(func() { _ = server.Close() })
 	url := "http://" + listener.Addr().String() + "/"
 
-	h2 := &http.Client{Transport: &http2.Transport{
-		AllowHTTP: true,
-		DialTLSContext: func(ctx context.Context, network, addr string, _ *tls.Config) (net.Conn, error) {
-			var d net.Dialer
-			return d.DialContext(ctx, network, addr)
-		},
-	}}
+	// HTTP/2 with prior knowledge over plaintext (h2c), as gRPC clients do.
+	h2Transport := &http.Transport{Protocols: new(http.Protocols)}
+	h2Transport.Protocols.SetUnencryptedHTTP2(true)
+	h2 := &http.Client{Transport: h2Transport}
 	for name, client := range map[string]*http.Client{"HTTP/2.0": h2, "HTTP/1.1": http.DefaultClient} {
 		resp, err := client.Get(url)
 		require.NoError(t, err, name)

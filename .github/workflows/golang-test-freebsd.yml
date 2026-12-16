@@ -54,7 +54,7 @@ jobs:
             # build started, and intermittent IPv6 routing to googleapis.com
             # produced flake. Bump in lockstep with go.mod when the
             # toolchain rolls forward. Mirrors netbirdio/netbird upstream.
-            GO_TARBALL="go1.25.3.freebsd-amd64.tar.gz"
+            GO_TARBALL="go1.26.12.freebsd-amd64.tar.gz"
             GO_URL="https://go.dev/dl/$GO_TARBALL"
             curl -vLO "$GO_URL"
             tar -C /usr/local -vxzf "$GO_TARBALL"
