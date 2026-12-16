@@ -19,6 +19,7 @@ jobs:
   test-docker-compose:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         store: [ 'sqlite', 'postgres', 'mysql' ]
     services:
@@ -219,10 +220,23 @@ jobs:
         run: |
           docker build -t openzro/relay:latest .
 
+      # Port 443 is sometimes already taken on GitHub's runners. Nothing here
+      # connects to the dashboard, so publish it on other host ports.
+      - name: move the dashboard off ports 80 and 443
+        working-directory: infrastructure_files/artifacts
+        run: |
+          cat > docker-compose.override.yml <<'EOF'
+          services:
+            dashboard:
+              ports: !override
+                - 18080:80
+                - 18443:443
+          EOF
+
       - name: run docker compose up
         working-directory: infrastructure_files/artifacts
         run: |
-          docker compose up -d
+          docker compose up -d || { sudo ss -ltnp; exit 1; }
           sleep 5
           docker compose ps
           docker compose logs --tail=20
