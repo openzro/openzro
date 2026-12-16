@@ -83,6 +83,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Dex admin password
+        run: infrastructure_files/tests/dex_admin_password_test.sh
+
       - name: cp setup.env
         run: cp infrastructure_files/tests/setup.env infrastructure_files/
 

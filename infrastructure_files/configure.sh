@@ -166,15 +166,33 @@ if [[ "x-$OPENZRO_DEX_ADMIN_EMAIL" == "x-" ]]; then
   OPENZRO_DEX_ADMIN_EMAIL="admin@${OPENZRO_DOMAIN}"
 fi
 export OPENZRO_DEX_ADMIN_EMAIL
+bcrypt_format='^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$'
+generated_admin_password=""
 if [[ "x-$OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT" == "x-" ]]; then
   generated_admin_password=$(openssl rand -base64 24 | tr -d '/+=' | head -c 24)
+  # The password goes through stdin, so it never shows in a process list.
+  # Dex has no command to hash one, hence the httpd image as fallback.
   if command -v htpasswd >/dev/null 2>&1; then
-    OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT=$(htpasswd -bnBC 10 "" "$generated_admin_password" | tr -d ':\n')
+    admin_hash_cmd=(htpasswd)
   else
-    # Fallback: use Dex's own bundled hash-password command.
-    OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT=$(docker run --rm ghcr.io/dexidp/dex:$OPENZRO_DEX_TAG dex hash-password "$generated_admin_password" 2>/dev/null | tr -d '\n')
+    admin_hash_cmd=(docker run --rm -i httpd:2.4-alpine htpasswd)
   fi
-  export OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT
+  OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT=$(printf '%s' "$generated_admin_password" | "${admin_hash_cmd[@]}" -niB -C 10 admin | cut -d: -f2 | tr -d '\r\n')
+fi
+export OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT
+# Without a valid hash Dex has no admin who can sign in.
+if [[ ! "$OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT" =~ $bcrypt_format ]]; then
+  if [[ -n "$generated_admin_password" ]]; then
+    echo "Could not hash the generated Dex admin password." >&2
+    echo "Install htpasswd (apache2-utils or httpd-tools) or make docker available and re-run the script," >&2
+    echo "or set OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT in setup.env." >&2
+  else
+    echo "OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT in setup.env is not a bcrypt hash." >&2
+    echo "Put the value in single quotes: in double quotes the shell expands its \$ signs." >&2
+  fi
+  exit 1
+fi
+if [[ -n "$generated_admin_password" ]]; then
   cat >&2 <<EOF
 
 ================================================================
