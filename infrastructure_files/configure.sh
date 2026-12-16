@@ -166,7 +166,8 @@ if [[ "x-$OPENZRO_DEX_ADMIN_EMAIL" == "x-" ]]; then
   OPENZRO_DEX_ADMIN_EMAIL="admin@${OPENZRO_DOMAIN}"
 fi
 export OPENZRO_DEX_ADMIN_EMAIL
-bcrypt_format='^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$'
+# Dex refuses sign-ins with a hash whose cost is below 10 or above 16.
+bcrypt_format='^\$2[aby]\$1[0-6]\$[./A-Za-z0-9]{53}$'
 generated_admin_password=""
 if [[ "x-$OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT" == "x-" ]]; then
   generated_admin_password=$(openssl rand -base64 24 | tr -d '/+=' | head -c 24)
@@ -187,7 +188,7 @@ if [[ ! "$OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT" =~ $bcrypt_format ]]; then
     echo "Install htpasswd (apache2-utils or httpd-tools) or make docker available and re-run the script," >&2
     echo "or set OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT in setup.env." >&2
   else
-    echo "OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT in setup.env is not a bcrypt hash." >&2
+    echo "OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT in setup.env is not a bcrypt hash with a cost from 10 to 16." >&2
     echo "Put the value in single quotes: in double quotes the shell expands its \$ signs." >&2
   fi
   exit 1

@@ -99,4 +99,12 @@ expect_refused
 run supplied-hash "$bin" "OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT='$valid'"
 [[ $status -eq 0 && "$hash" == "$valid" ]] || fail "status $status, hash '$hash'"
 
+# Dex rejects a sign-in when the cost of the hash is outside 10 to 16.
+for cost in 03 04 09 17 31 32; do
+  run "cost-$cost" "$bin" "OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT='${valid/10/$cost}'"
+  expect_refused
+done
+run cost-16 "$bin" "OPENZRO_DEX_ADMIN_PASSWORD_BCRYPT='${valid/10/16}'"
+[[ $status -eq 0 && "$hash" == "${valid/10/16}" ]] || fail "status $status, hash '$hash'"
+
 [[ $failures -eq 0 ]] && echo "ok" || exit 1
