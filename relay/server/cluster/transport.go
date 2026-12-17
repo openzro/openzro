@@ -37,6 +37,9 @@ type Stream struct {
 	remote string
 	conn   net.Conn
 
+	// outbound is true when this pod dialed the connection.
+	outbound bool
+
 	// writeMu protects against interleaved frame headers when two
 	// goroutines write at once (e.g. one goroutine sending DATA on
 	// channel X, another sending OPEN_ACK for channel Y).
@@ -45,10 +48,11 @@ type Stream struct {
 	closed atomic.Bool
 }
 
-func newStream(remote string, conn net.Conn) *Stream {
+func newStream(remote string, conn net.Conn, outbound bool) *Stream {
 	return &Stream{
-		remote: remote,
-		conn:   conn,
+		remote:   remote,
+		conn:     conn,
+		outbound: outbound,
 	}
 }
 
@@ -333,7 +337,7 @@ func (t *Transport) Dial(ctx context.Context, remote string) (*Stream, error) {
 		return nil, fmt.Errorf("cluster transport: dial %s: %w", remote, err)
 	}
 
-	s := newStream(remote, conn)
+	s := newStream(remote, conn, true)
 
 	// Announce who we are. We send HELLO before any other frame so
 	// the accepting side can key its stream map on our listen
@@ -350,16 +354,9 @@ func (t *Transport) Dial(ctx context.Context, remote string) (*Stream, error) {
 		return nil, fmt.Errorf("cluster transport: send HELLO to %s: %w", remote, err)
 	}
 
-	t.streamsMu.Lock()
-	if existing, ok := t.streams[remote]; ok && !existing.closed.Load() {
-		// Lost the race against another Dial on the same remote;
-		// drop ours and return the winner.
-		t.streamsMu.Unlock()
-		_ = s.Close()
-		return existing, nil
+	if kept := t.register(s); kept != s {
+		return kept, nil
 	}
-	t.streams[remote] = s
-	t.streamsMu.Unlock()
 
 	t.wg.Add(1)
 	go func() {
@@ -457,21 +454,12 @@ func (t *Transport) handleAccepted(ctx context.Context, conn net.Conn) {
 		return
 	}
 
-	s := newStream(announced, conn)
+	s := newStream(announced, conn, false)
 
-	t.streamsMu.Lock()
-	// If we already have a stream to this announced address, drop
-	// the newcomer and keep the existing. Two pods racing to
-	// initiate land here exactly once each — the second one wins
-	// the race on the dialing side or this side, never both.
-	if existing, ok := t.streams[announced]; ok && !existing.closed.Load() {
-		t.streamsMu.Unlock()
+	if t.register(s) != s {
 		log.Debugf("cluster: incoming dup stream from %s — keeping existing", announced)
-		_ = s.Close()
 		return
 	}
-	t.streams[announced] = s
-	t.streamsMu.Unlock()
 
 	if ctx.Err() != nil {
 		t.dropStream(announced, s)

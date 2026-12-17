@@ -139,9 +139,7 @@ func startForwarderPair(t *testing.T, ownsA, ownsB []messages.PeerID, opts ...Pe
 	_, err = transB.Dial(context.Background(), addrA)
 	require.NoError(t, err)
 
-	require.Eventually(t, func() bool {
-		return transA.Stream(addrB) != nil && transB.Stream(addrA) != nil
-	}, time.Second, 5*time.Millisecond)
+	waitPairReady(t, transA, transB)
 
 	return fwdA, dispA, fwdB, dispB, addrA, addrB
 }
