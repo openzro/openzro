@@ -78,12 +78,7 @@ func startGatedTransport(t *testing.T) (*Transport, *gatedListener, *captureHand
 // ways.
 func requireSharedStream(t *testing.T, a, b, wantDialer *Transport, ha, hb *captureHandler) {
 	t.Helper()
-	require.Eventually(t, func() bool {
-		sa, sb := a.Stream(b.announceAddr), b.Stream(a.announceAddr)
-		return sa != nil && sb != nil &&
-			sa.conn.LocalAddr().String() == sb.conn.RemoteAddr().String() &&
-			sa.conn.RemoteAddr().String() == sb.conn.LocalAddr().String()
-	}, 5*time.Second, 5*time.Millisecond, "pods must converge on the same connection")
+	waitPairReady(t, a, b)
 
 	sa, sb := a.Stream(b.announceAddr), b.Stream(a.announceAddr)
 	accepted := sa

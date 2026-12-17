@@ -98,39 +98,25 @@ func startPair(t *testing.T, ownsA, ownsB []messages.PeerID, opts ...PeerLocator
 	_, err = transB.Dial(context.Background(), addrA)
 	require.NoError(t, err)
 
-	// Wait for HELLO-driven dedup to converge: each pod must hold
-	// exactly one live stream keyed by the OTHER pod's announced
-	// address. Without this synchronization a test that calls
-	// Lookup() right after startPair returns can land mid-dedup —
-	// while one of the two racing TCP conns is being closed — and
-	// observe a transient "connection reset by peer" from the
-	// closing peer side. That's the recurring "Client / Unit
-	// (macOS) TestLocator_*" flake; the fix gates the test on the
-	// converged state rather than racing it.
-	waitClusterReady(t, transA, addrB)
-	waitClusterReady(t, transB, addrA)
+	waitPairReady(t, transA, transB)
 
 	return locA, locB, addrA, addrB
 }
 
-// waitClusterReady polls until the transport's streams map holds a
-// single live entry keyed by `expected`, signaling that the dedup
-// in Dial / handleAccepted has settled. 2s is generous — local-
-// loopback dedup completes in single-digit milliseconds in practice;
-// a stall past 2s is a real bug worth surfacing.
-func waitClusterReady(t *testing.T, tr *Transport, expected string) {
+// waitPairReady waits until a and b hold the two ends of one TCP connection.
+//
+// Both pods must be checked together. While crossed connections are being
+// deduplicated, each pod can hold a live stream on a different connection,
+// and a frame sent on the one about to be closed is lost. Once both dials
+// have returned and the ends match, the pair does not change again.
+func waitPairReady(t *testing.T, a, b *Transport) {
 	t.Helper()
-	deadline := time.Now().Add(2 * time.Second)
-	for time.Now().Before(deadline) {
-		streams := tr.Streams()
-		if len(streams) == 1 {
-			if _, ok := streams[expected]; ok {
-				return
-			}
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-	t.Fatalf("waitClusterReady: cluster did not converge to {%s} within 2s; got %v", expected, tr.Streams())
+	require.Eventually(t, func() bool {
+		sa, sb := a.Stream(b.announceAddr), b.Stream(a.announceAddr)
+		return sa != nil && sb != nil &&
+			sa.conn.LocalAddr().String() == sb.conn.RemoteAddr().String() &&
+			sa.conn.RemoteAddr().String() == sb.conn.LocalAddr().String()
+	}, 5*time.Second, 5*time.Millisecond, "pods must converge on the same connection")
 }
 
 func TestLocator_LookupHitsRemote(t *testing.T) {

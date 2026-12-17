@@ -155,10 +155,7 @@ func TestTransport_HelloKeyingMakesBidirectionalDialCollapse(t *testing.T) {
 	_, err = tB.Dial(context.Background(), addrA)
 	require.NoError(t, err)
 
-	// Give the accept side a moment to read HELLO and register.
-	require.Eventually(t, func() bool {
-		return tA.Stream(addrB) != nil && tB.Stream(addrA) != nil
-	}, 2*time.Second, 5*time.Millisecond)
+	waitPairReady(t, tA, tB)
 
 	require.Len(t, tA.Streams(), 1, "A must have exactly one stream after dedup")
 	require.Len(t, tB.Streams(), 1, "B must have exactly one stream after dedup")
