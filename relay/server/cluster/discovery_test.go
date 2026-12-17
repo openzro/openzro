@@ -3,6 +3,7 @@ package cluster
 import (
 	"context"
 	"errors"
+	"net"
 	"sort"
 	"strconv"
 	"sync"
@@ -266,4 +267,33 @@ func TestDiscovery_StopIsIdempotent(t *testing.T) {
 	disc.Start(context.Background())
 	disc.Stop()
 	disc.Stop() // second Stop must not panic on the already-closed channel
+}
+
+// TestDiscovery_RedialsKnownPeerWithoutStream checks that a pod whose stream
+// died is dialed again although its IP never left DNS.
+func TestDiscovery_RedialsKnownPeerWithoutStream(t *testing.T) {
+	_, addr, port := startTransportOn(t, newCaptureHandler())
+	tr, _, _ := startTransportOn(t, newCaptureHandler())
+	resolver := &fakeResolver{}
+	resolver.set([]string{"127.0.0.1"}, nil)
+
+	disc, err := NewDiscovery(tr, DiscoveryConfig{
+		Headless: "relay-internal",
+		Port:     port,
+		Interval: 50 * time.Millisecond,
+		Resolver: resolver,
+	})
+	require.NoError(t, err)
+	disc.Start(context.Background())
+	t.Cleanup(disc.Stop)
+
+	remote := net.JoinHostPort("127.0.0.1", strconv.Itoa(port))
+	require.Equal(t, addr, remote)
+	var first *Stream
+	require.Eventually(t, func() bool { first = tr.Stream(remote); return first != nil },
+		5*time.Second, 5*time.Millisecond)
+
+	require.NoError(t, first.Close())
+	require.Eventually(t, func() bool { s := tr.Stream(remote); return s != nil && s != first },
+		5*time.Second, 5*time.Millisecond, "a known peer without a live stream must be dialed again")
 }

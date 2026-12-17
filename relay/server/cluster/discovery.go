@@ -45,8 +45,9 @@ func DefaultResolver() Resolver {
 // On each tick:
 //   - resolve `headless` to a list of A records (one per peer pod);
 //   - filter out self (selfIP, learned via the K8s downward API);
-//   - for each new IP, Dial through the transport (HELLO handshake
-//     happens inside Dial);
+//   - for each IP without a live stream, Dial through the transport
+//     (HELLO handshake happens inside Dial). This covers new pods and
+//     known ones whose dial failed or whose stream died;
 //   - for any IP that disappeared from DNS, no explicit teardown —
 //     the underlying stream's read loop hits EOF when the peer pod
 //     terminates and the stream drops itself out of the map.
@@ -213,8 +214,11 @@ func (d *Discovery) reconcile(ctx context.Context) {
 	added := diffKeys(current, previous)
 	removed := diffKeys(previous, current)
 
-	for _, ip := range added {
+	for ip := range current {
 		remote := net.JoinHostPort(ip, strconv.Itoa(d.port))
+		if d.transport.Stream(remote) != nil {
+			continue
+		}
 		// Dial in its own goroutine so a slow-handshaking pod
 		// doesn't stall the rest of the reconcile.
 		go func(remote string) {
