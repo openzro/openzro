@@ -267,6 +267,13 @@ const (
 	AccountMFAPeerLoginEnabled Activity = 118
 	// AccountMFAPeerLoginDisabled records an admin switching it off.
 	AccountMFAPeerLoginDisabled Activity = 119
+	// AuthProviderCreated records an admin adding an identity provider
+	// (a Dex connector). Its meta names the connector, never its config.
+	AuthProviderCreated Activity = 120
+	// AuthProviderUpdated records an admin changing an identity provider.
+	AuthProviderUpdated Activity = 121
+	// AuthProviderDeleted records an admin removing an identity provider.
+	AuthProviderDeleted Activity = 122
 
 	AccountDeleted Activity = 99999
 )
@@ -403,6 +410,9 @@ var activityMap = map[Activity]Code{
 	PeerLoginMFAExpired:                    {"Device login 2FA approval expired", "peer.login.mfa.expire"},
 	AccountMFAPeerLoginEnabled:             {"Account device login 2FA enabled", "account.setting.mfa.peer_login.enable"},
 	AccountMFAPeerLoginDisabled:            {"Account device login 2FA disabled", "account.setting.mfa.peer_login.disable"},
+	AuthProviderCreated:                    {"Identity provider added", "account.auth_provider.add"},
+	AuthProviderUpdated:                    {"Identity provider updated", "account.auth_provider.update"},
+	AuthProviderDeleted:                    {"Identity provider deleted", "account.auth_provider.delete"},
 }
 
 // StringCode returns a string code of the activity

@@ -13,12 +13,14 @@
 package auth_providers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
 
 	"github.com/gorilla/mux"
 
+	"github.com/openzro/openzro/management/server/activity"
 	nbcontext "github.com/openzro/openzro/management/server/context"
 	"github.com/openzro/openzro/management/server/dex_proxy"
 	"github.com/openzro/openzro/management/server/http/util"
@@ -35,13 +37,24 @@ import (
 type Handler struct {
 	permissions permissions.Manager
 	dex         *dex_proxy.Client
+	emit        EventEmitter
 }
+
+// EventEmitter records an activity event. Every successful write to
+// an identity provider goes through it: swapping or adding an IdP
+// changes who can log in, so it must show up in the audit trail.
+type EventEmitter func(
+	ctx context.Context,
+	initiatorID, targetID, accountID string,
+	activityCode activity.Activity,
+	meta map[string]any,
+)
 
 // AddEndpoints registers /admin/auth-providers under router. dex
 // may be nil — the routes are still registered so the dashboard
 // gets a clean 503 with a JSON error rather than a 404.
-func AddEndpoints(perms permissions.Manager, dex *dex_proxy.Client, router *mux.Router) {
-	h := &Handler{permissions: perms, dex: dex}
+func AddEndpoints(perms permissions.Manager, dex *dex_proxy.Client, emit EventEmitter, router *mux.Router) {
+	h := &Handler{permissions: perms, dex: dex, emit: emit}
 	router.HandleFunc("/admin/auth-providers", h.list).Methods(http.MethodGet, http.MethodOptions)
 	router.HandleFunc("/admin/auth-providers", h.create).Methods(http.MethodPost, http.MethodOptions)
 	router.HandleFunc("/admin/auth-providers/{id}", h.update).Methods(http.MethodPut, http.MethodOptions)
@@ -141,7 +154,8 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
-	if _, _, err := h.auth(r); err != nil {
+	accountID, userID, err := h.auth(r)
+	if err != nil {
 		util.WriteError(r.Context(), err, w)
 		return
 	}
@@ -167,12 +181,14 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 		writeMappedErr(w, r, err)
 		return
 	}
+	h.emit(r.Context(), userID, in.ID, accountID, activity.AuthProviderCreated, connectorMeta(in))
 	w.WriteHeader(http.StatusCreated)
 	util.WriteJSONObject(r.Context(), w, toResponse(in))
 }
 
 func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
-	if _, _, err := h.auth(r); err != nil {
+	accountID, userID, err := h.auth(r)
+	if err != nil {
 		util.WriteError(r.Context(), err, w)
 		return
 	}
@@ -204,11 +220,13 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 		writeMappedErr(w, r, err)
 		return
 	}
+	h.emit(r.Context(), userID, id, accountID, activity.AuthProviderUpdated, connectorMeta(in))
 	util.WriteJSONObject(r.Context(), w, toResponse(in))
 }
 
 func (h *Handler) delete(w http.ResponseWriter, r *http.Request) {
-	if _, _, err := h.auth(r); err != nil {
+	accountID, userID, err := h.auth(r)
+	if err != nil {
 		util.WriteError(r.Context(), err, w)
 		return
 	}
@@ -224,7 +242,15 @@ func (h *Handler) delete(w http.ResponseWriter, r *http.Request) {
 		writeMappedErr(w, r, err)
 		return
 	}
+	h.emit(r.Context(), userID, id, accountID, activity.AuthProviderDeleted, map[string]any{"id": id})
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// connectorMeta is the audit-event meta for a connector write. It
+// leaves Config out on purpose: it holds client secrets and bind
+// passwords.
+func connectorMeta(c dex_proxy.Connector) map[string]any {
+	return map[string]any{"id": c.ID, "type": c.Type, "name": c.Name}
 }
 
 func validateBody(b requestBody, requireID bool) string {

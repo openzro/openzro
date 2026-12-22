@@ -16,6 +16,7 @@ import (
 	"github.com/openzro/openzro/management/server/integrations/port_forwarding"
 	"github.com/openzro/openzro/management/server/permissions"
 
+	"github.com/openzro/openzro/management/server/activity"
 	activityExporters "github.com/openzro/openzro/management/server/activity_exporters"
 	"github.com/openzro/openzro/management/server/admission"
 	"github.com/openzro/openzro/management/server/auth"
@@ -162,7 +163,11 @@ func NewAPIHandler(
 	mdmProvidersHandler.AddEndpoints(permissionsManager, mdmStore, mdmManager, router)
 	activityExportersHandler.AddEndpoints(permissionsManager, activityExportersStore, activityExportersManager, router)
 	admissionBypassHandler.AddEndpoints(permissionsManager, admissionBypassStore, accountManager, admissionBypassEmitter, router)
-	authProvidersHandler.AddEndpoints(permissionsManager, dexClient, router)
+	authProvidersHandler.AddEndpoints(permissionsManager, dexClient, func(
+		ctx context.Context, initiatorID, targetID, accountID string, code activity.Activity, meta map[string]any,
+	) {
+		accountManager.StoreEvent(ctx, initiatorID, targetID, accountID, code, meta)
+	}, router)
 
 	// SCIM 2.0 lives at /scim/v2 per RFC 7644 — separate from /api so
 	// the path matches what every IdP expects out of the box. Same
