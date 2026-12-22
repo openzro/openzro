@@ -20,6 +20,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/test/bufconn"
 
+	"github.com/openzro/openzro/management/server/activity"
 	nbcontext "github.com/openzro/openzro/management/server/context"
 	"github.com/openzro/openzro/management/server/dex_proxy"
 	"github.com/openzro/openzro/management/server/permissions"
@@ -89,9 +90,31 @@ func (f *fakeDex) DeleteConnector(_ context.Context, req *apiv2.DeleteConnectorR
 	return &apiv2.DeleteConnectorResp{NotFound: true}, nil
 }
 
+// recordedEvent is one activity event the handler emitted.
+type recordedEvent struct {
+	initiatorID, targetID, accountID string
+	code                             activity.Activity
+	meta                             map[string]any
+}
+
 type fixture struct {
 	router *mux.Router
 	dex    *fakeDex
+	mu     sync.Mutex
+	events []recordedEvent
+}
+
+func (f *fixture) emit(_ context.Context, initiatorID, targetID, accountID string,
+	code activity.Activity, meta map[string]any) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.events = append(f.events, recordedEvent{initiatorID, targetID, accountID, code, meta})
+}
+
+func (f *fixture) recorded() []recordedEvent {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]recordedEvent(nil), f.events...)
 }
 
 func newFixture(t *testing.T, allowAdmin bool, withDex bool) *fixture {
@@ -123,9 +146,9 @@ func newFixture(t *testing.T, allowAdmin bool, withDex bool) *fixture {
 		client = dex_proxy.NewWithConn(conn)
 	}
 
-	r := mux.NewRouter()
-	AddEndpoints(perms, client, r)
-	return &fixture{router: r, dex: fake}
+	f := &fixture{router: mux.NewRouter(), dex: fake}
+	AddEndpoints(perms, client, f.emit, f.router)
+	return f
 }
 
 func withAuth(req *http.Request) *http.Request {
@@ -344,4 +367,86 @@ func TestList_MarksLocalConnectorReadOnly(t *testing.T) {
 		got[r.ID] = r.ReadOnly
 	}
 	assert.Equal(t, map[string]bool{"local": true, "google-acme": false}, got)
+}
+
+// TestWrites_EmitAuditEvents: every successful change to an identity
+// provider lands in the activity log, so an IdP added or swapped
+// through the dashboard is visible in the audit trail. The event
+// names the connector and never carries its config (client secrets,
+// bind passwords).
+func TestWrites_EmitAuditEvents(t *testing.T) {
+	f := newFixture(t, true, true)
+
+	create := httptest.NewRecorder()
+	f.router.ServeHTTP(create, withAuth(httptest.NewRequest(http.MethodPost,
+		"/admin/auth-providers", encodeBody(t, validBody()))))
+	require.Equal(t, http.StatusCreated, create.Code, "body=%s", create.Body.String())
+
+	updated := validBody()
+	updated.Name = "renamed"
+	update := httptest.NewRecorder()
+	f.router.ServeHTTP(update, withAuth(httptest.NewRequest(http.MethodPut,
+		"/admin/auth-providers/google-acme", encodeBody(t, updated))))
+	require.Equal(t, http.StatusOK, update.Code, "body=%s", update.Body.String())
+
+	del := httptest.NewRecorder()
+	f.router.ServeHTTP(del, withAuth(httptest.NewRequest(http.MethodDelete,
+		"/admin/auth-providers/google-acme", nil)))
+	require.Equal(t, http.StatusNoContent, del.Code)
+
+	got := f.recorded()
+	require.Len(t, got, 3)
+	want := []struct {
+		code activity.Activity
+		meta map[string]any
+	}{
+		{activity.AuthProviderCreated, map[string]any{"id": "google-acme", "type": "google", "name": "Acme Google"}},
+		{activity.AuthProviderUpdated, map[string]any{"id": "google-acme", "type": "google", "name": "renamed"}},
+		{activity.AuthProviderDeleted, map[string]any{"id": "google-acme"}},
+	}
+	for i, w := range want {
+		assert.Equal(t, w.code, got[i].code, "event %d", i)
+		assert.Equal(t, "test-user", got[i].initiatorID, "event %d", i)
+		assert.Equal(t, "google-acme", got[i].targetID, "event %d", i)
+		assert.Equal(t, "test-acct", got[i].accountID, "event %d", i)
+		assert.Equal(t, w.meta, got[i].meta, "event %d", i)
+	}
+}
+
+// TestFailedWrites_EmitNoAuditEvent: a refused or failed change did
+// not happen, so it must not show up in the activity log as if it had.
+func TestFailedWrites_EmitNoAuditEvent(t *testing.T) {
+	cases := []struct {
+		name   string
+		admin  bool
+		seed   func(f *fixture)
+		method string
+		path   string
+		body   bool
+		status int
+	}{
+		{"create-not-admin", false, nil, http.MethodPost, "/admin/auth-providers", true, http.StatusForbidden},
+		{"create-invalid", true, nil, http.MethodPost, "/admin/auth-providers", false, http.StatusBadRequest},
+		{"update-not-found", true, nil, http.MethodPut, "/admin/auth-providers/ghost", true, http.StatusNotFound},
+		{"delete-not-found", true, nil, http.MethodDelete, "/admin/auth-providers/ghost", false, http.StatusNotFound},
+		{"delete-static", true, func(f *fixture) {
+			f.dex.addStatic(&apiv2.Connector{Id: "local", Type: "local", Name: "Email"})
+		}, http.MethodDelete, "/admin/auth-providers/local", false, http.StatusConflict},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFixture(t, c.admin, true)
+			if c.seed != nil {
+				c.seed(f)
+			}
+			req := httptest.NewRequest(c.method, c.path, bytes.NewBufferString(`{}`))
+			if c.body {
+				req = httptest.NewRequest(c.method, c.path, encodeBody(t, validBody()))
+			}
+			rr := httptest.NewRecorder()
+			f.router.ServeHTTP(rr, withAuth(req))
+			require.Equal(t, c.status, rr.Code, "body=%s", rr.Body.String())
+			assert.Empty(t, f.recorded())
+		})
+	}
 }
